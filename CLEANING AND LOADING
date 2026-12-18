@@ -86,7 +86,53 @@ CASE WHEN updated_at LIKE '%/%'THEN TRY_CONVERT(DATETIME,updated_at,101)
  ELSE TRY_CONVERT(DATETIME,updated_at,101)
  END AS updated_at
             
-FROM Bronze_products
+FROM Bronze_product
+
+
+TRUNCATE TABLE Silver_orders
+INSERT INTO Silver_orders (
+ order_id,
+ customer_id,
+ order_date,
+ payment_method,
+ currency,
+ shipping_country,
+ promo_code,
+ updated_at
+ )
+
+
+SELECT 
+order_id,
+COALESCE (customer_id,'unknown') AS customer_id,
+CASE WHEN order_date LIKE  '%/%' THEN TRY_CONVERT( DATETIME,order_date,103)
+     WHEN order_date LIKE '____-__-__%' THEN TRY_CONVERT(DATETIME,LEFT(REPLACE(order_date,'T',' '),19),120)
+ELSE TRY_CONVERT(DATETIME,order_date,110)
+END AS order_date,
+CASE WHEN UPPER(TRIM(payment_method)) IS NULL THEN 'uknown'
+ELSE UPPER(TRIM(payment_method))
+END AS payment_method,
+UPPER(COALESCE(currency, 'uknown'))AS currency,
+CASE WHEN shipping_country IS NULL THEN 'Uknown'
+     WHEN shipping_country IN ('US','USA','United States') THEN 'United States of America'
+     when shipping_country = 'KE' THEN 'Kenya'
+     WHEN shipping_country = 'UK' THEN 'United Kingdom'
+     WHEN shipping_country = 'IN' THEN 'India'
+     WHEN shipping_country = 'UAE' THEN 'United Arab Emirates'
+    ELSE shipping_country
+END AS shipping_country,
+promo_code,
+CASE WHEN updated_at LIKE '%/%' THEN TRY_CONVERT(DATETIME,updated_at,103)
+     WHEN updated_at LIKE '____-__-__%' THEN TRY_CONVERT(DATETIME,LEFT(REPLACE(updated_at,'T',' '),19), 120)
+     ELSE TRY_CONVERT(DATETIME,updated_at,110)
+     END AS updated_at
+FROM Bronze_orders
+
+
+	
+
+    
+   
 
 
 
